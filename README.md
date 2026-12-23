@@ -24,12 +24,22 @@ Copy `.env.example` to `.env.local` and adjust:
 
 | Variable | Purpose |
 | --- | --- |
-| `LEAD_API_URL` | Where order leads are forwarded (server-side). Receives JSON `{name, phone, city, pincode, sub1, sub2}` and must reply `{"success": true}`. |
+| `DB_CONNECTION_STRING` | **Required.** SQL Server connection string. Every order is saved to `dbo.TblOrders` in `RishikulHerbs`. |
+| `LEAD_API_URL` | Optional. After an order is saved, it is also forwarded here as JSON `{name, phone, city, pincode, sub1, sub2}` (best effort, never blocks the order). |
 
-The Meta Pixel (ID `1687920776210823`) is built in: see `components/MetaPixel.tsx`.
+The Meta Pixel (ID `1687920776210823`) is built in: see `lib/metaPixel.ts`.
 
-Without `LEAD_API_URL`, the dev server just logs each lead to the terminal.
-A production build refuses leads instead of silently dropping them.
+### Orders
+
+`lib/orders.ts` inserts each order into `dbo.TblOrders` with:
+
+- `OrderId` `RKHVKB00001`, `RKHVKB00002`, … (highest existing `RKHVKB` number + 1, generated under a lock so simultaneous orders never get the same id)
+- `DateTime` in Indian Standard Time, `Status` `Confirm Order`, `PaymentStatus` `Pending`
+- `ProductName` `Ayurvedic Bullet Capsule`, `Quantity` 1, `Price` from `lib/offer.ts`
+- `WebsiteSource` / `ChannelName` = the site's domain, `Remark` `Website order` (plus the `utm_source`, if any)
+
+If the database cannot be reached, the customer sees an error and can retry; nothing is lost silently.
+**Careful:** with `DB_CONNECTION_STRING` set, test orders from `npm run dev` are real rows in the live table.
 
 ## Changing the price
 
