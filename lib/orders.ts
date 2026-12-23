@@ -16,7 +16,6 @@ export type NewOrder = {
   name: string;
   phone: string;
   city: string;
-  pincode: string;
   /** Domain the order came from, stored in WebsiteSource and ChannelName. */
   websiteSource: string;
   /** utm_source / sub2 of the ad click, if any. */
@@ -28,7 +27,8 @@ export type NewOrder = {
  *  - sp_getapplock serialises OrderId generation between concurrent orders
  *    (it only blocks other RKHVKB orders, not other writers to TblOrders),
  *  - next number = highest existing RKHVKB number + 1,
- *  - DateTime is stored in Indian Standard Time (UTC+05:30; the DB server runs in UTC).
+ *  - DateTime is stored in Indian Standard Time (UTC+05:30; the DB server runs in UTC),
+ *  - Pincode is required (NOT NULL) in TblOrders but the form no longer asks for it: stored as ''.
  * All customer input is passed as parameters.
  */
 export const INSERT_ORDER_SQL = `
@@ -56,7 +56,7 @@ INSERT INTO dbo.TblOrders
   (OrderId, DateTime, Name, Number, City, Pincode, Status, WebsiteSource,
    PaymentStatus, Remark, ProductName, Quantity, Price, ChannelName)
 VALUES
-  (@orderId, DATEADD(MINUTE, 330, GETUTCDATE()), @name, @number, @city, @pincode,
+  (@orderId, DATEADD(MINUTE, 330, GETUTCDATE()), @name, @number, @city, N'',
    'Confirm Order', @websiteSource, 'Pending', @remark, @productName, 1, @price,
    @websiteSource);
 
@@ -76,7 +76,6 @@ export function bindOrder(request: sql.Request, order: NewOrder): sql.Request {
     .input("name", sql.NVarChar(sql.MAX), order.name)
     .input("number", sql.VarChar(50), order.phone)
     .input("city", sql.NVarChar(sql.MAX), order.city)
-    .input("pincode", sql.NVarChar(sql.MAX), order.pincode)
     .input("websiteSource", sql.VarChar(50), order.websiteSource.slice(0, 50))
     .input("remark", sql.VarChar(sql.MAX), remark.slice(0, 500))
     .input("productName", sql.VarChar(100), PRODUCT_NAME)

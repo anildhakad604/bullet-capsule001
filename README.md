@@ -25,7 +25,7 @@ Copy `.env.example` to `.env.local` and adjust:
 | Variable | Purpose |
 | --- | --- |
 | `DB_CONNECTION_STRING` | **Required.** SQL Server connection string. Every order is saved to `dbo.TblOrders` in `RishikulHerbs`. |
-| `LEAD_API_URL` | Optional. After an order is saved, it is also forwarded here as JSON `{name, phone, city, pincode, sub1, sub2}` (best effort, never blocks the order). |
+| `LEAD_API_URL` | Optional. After an order is saved, it is also forwarded here as JSON `{name, phone, city, sub1, sub2}` (best effort, never blocks the order). |
 
 The Meta Pixel (ID `1687920776210823`) is built in: see `lib/metaPixel.ts`.
 
@@ -35,6 +35,7 @@ The Meta Pixel (ID `1687920776210823`) is built in: see `lib/metaPixel.ts`.
 
 - `OrderId` `RKHVKB00001`, `RKHVKB00002`, … (highest existing `RKHVKB` number + 1, generated under a lock so simultaneous orders never get the same id)
 - `DateTime` in Indian Standard Time, `Status` `Confirm Order`, `PaymentStatus` `Pending`
+- `Pincode` empty (`''`): the form does not ask for it, but the column is NOT NULL
 - `ProductName` `Ayurvedic Bullet Capsule`, `Quantity` 1, `Price` from `lib/offer.ts`
 - `WebsiteSource` / `ChannelName` = the site's domain, `Remark` `Website order` (plus the `utm_source`, if any)
 
@@ -57,7 +58,7 @@ app/
 components/
   CountdownTimer.tsx       12-hour "ऑफर खत्म होने में" timer (per browser session)
   FaqAccordion.tsx         FAQ; opening one question closes the others
-  LeadForm.tsx             name / phone / city / pincode order form
+  LeadForm.tsx             name / phone / city order form
   StickyOrderBar.tsx       mobile bottom "Order Now ₹999" bar
   OrderButton.tsx          "Order Now" button that scrolls to the form
   MetaPixel.tsx            Meta Pixel (optional)

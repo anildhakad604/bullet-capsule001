@@ -702,7 +702,7 @@ summary::-webkit-details-marker { display: none; }
 .lead-card h2 { margin: 0 0 8px; text-align: center; font-size: 28px; color: #111; }
 .lead-subtitle { margin: 0 0 24px; text-align: center; color: #666; font-size: 15px; }
 .lead-form { scroll-margin-top: 20px; }
-.lead-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.lead-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
 .lead-label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 600; color: #222; }
 .lead-input {
   width: 100%;
