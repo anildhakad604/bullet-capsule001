@@ -17,7 +17,7 @@ import {
 } from "@/lib/content";
 
 import productHero from "@/assets/images/product-hero.png";
-import productSolution from "@/assets/images/product-solution.png";
+import productBottle from "@/assets/images/product-bottle.jpg";
 import bull from "@/assets/images/bull.png";
 
 function Stars({ count }: { count: 4 | 5 }) {
@@ -188,8 +188,8 @@ export default function HomePage() {
             <div className="sol-gold-bar" />
             <div className="jaam-gif-box">
               <Image
-                src={productSolution}
-                alt="आयुर्वेदिक बुलेट कैप्सूल – असली समाधान"
+                src={productBottle}
+                alt="VigorKing Bullet Capsule"
                 className="sol-gif"
                 sizes="(max-width: 560px) 100vw, 504px"
               />
