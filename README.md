@@ -25,7 +25,8 @@ Copy `.env.example` to `.env.local` and adjust:
 | Variable | Purpose |
 | --- | --- |
 | `LEAD_API_URL` | Where order leads are forwarded (server-side). Receives JSON `{name, phone, city, pincode, sub1, sub2}` and must reply `{"success": true}`. |
-| `NEXT_PUBLIC_FB_PIXEL_ID` | Meta Pixel ID. Empty means the pixel is turned off. |
+
+The Meta Pixel (ID `1687920776210823`) is built in: see `components/MetaPixel.tsx`.
 
 Without `LEAD_API_URL`, the dev server just logs each lead to the terminal.
 A production build refuses leads instead of silently dropping them.

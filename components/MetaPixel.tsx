@@ -4,7 +4,8 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-const PIXEL_ID = process.env.NEXT_PUBLIC_FB_PIXEL_ID;
+// Client's Meta (Facebook) Pixel ID.
+const PIXEL_ID = "1687920776210823";
 
 declare global {
   interface Window {
@@ -13,7 +14,7 @@ declare global {
 }
 
 /**
- * Meta (Facebook) Pixel. Disabled unless NEXT_PUBLIC_FB_PIXEL_ID is set.
+ * Meta (Facebook) Pixel, using the client's base code.
  * The inline script tracks the first PageView; later client-side
  * navigations (e.g. landing page -> /thank-you) are tracked by the effect.
  */
@@ -29,17 +30,19 @@ export default function MetaPixel() {
     window.fbq?.("track", "PageView");
   }, [pathname]);
 
-  if (!PIXEL_ID) return null;
-
   return (
     <>
+      {/* Meta Pixel Code */}
       <Script id="meta-pixel" strategy="afterInteractive">
-        {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', ${JSON.stringify(PIXEL_ID)});
+        {`!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${PIXEL_ID}');
 fbq('track', 'PageView');`}
       </Script>
       <noscript>
@@ -49,9 +52,10 @@ fbq('track', 'PageView');`}
           width="1"
           style={{ display: "none" }}
           alt=""
-          src={`https://www.facebook.com/tr?id=${encodeURIComponent(PIXEL_ID)}&ev=PageView&noscript=1`}
+          src={`https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1`}
         />
       </noscript>
+      {/* End Meta Pixel Code */}
     </>
   );
 }
