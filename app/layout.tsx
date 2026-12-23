@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Serif_Devanagari, Plus_Jakarta_Sans } from "next/font/google";
 import MetaPixel from "@/components/MetaPixel";
+import { META_PIXEL_ID, META_PIXEL_SCRIPT } from "@/lib/metaPixel";
 import "./globals.css";
 
 const notoSerifDevanagari = Noto_Serif_Devanagari({
@@ -35,6 +36,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${notoSerifDevanagari.variable} ${plusJakartaSans.variable}`}
     >
+      <head>
+        {/* Meta Pixel Code: in the <head> of every page (this is the only layout). */}
+        <script
+          id="meta-pixel"
+          dangerouslySetInnerHTML={{ __html: META_PIXEL_SCRIPT }}
+        />
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            alt=""
+            src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+          />
+        </noscript>
+        {/* End Meta Pixel Code */}
+      </head>
       <body>
         {children}
         <MetaPixel />

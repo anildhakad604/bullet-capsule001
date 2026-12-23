@@ -1,11 +1,7 @@
 "use client";
 
-import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-
-// Client's Meta (Facebook) Pixel ID.
-const PIXEL_ID = "1687920776210823";
 
 declare global {
   interface Window {
@@ -14,48 +10,20 @@ declare global {
 }
 
 /**
- * Meta (Facebook) Pixel, using the client's base code.
- * The inline script tracks the first PageView; later client-side
- * navigations (e.g. landing page -> /thank-you) are tracked by the effect.
+ * The full Meta Pixel code is in the <head> (app/layout.tsx) and tracks the
+ * PageView of the first page loaded. This component tracks a PageView for
+ * every later client-side navigation (no full reload, so the <head> code does
+ * not run again), e.g. order form -> /thank-you. It renders nothing.
  */
 export default function MetaPixel() {
   const pathname = usePathname();
-  const firstRender = useRef(true);
+  const lastTracked = useRef(pathname);
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (pathname === lastTracked.current) return;
+    lastTracked.current = pathname;
     window.fbq?.("track", "PageView");
   }, [pathname]);
 
-  return (
-    <>
-      {/* Meta Pixel Code */}
-      <Script id="meta-pixel" strategy="afterInteractive">
-        {`!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '${PIXEL_ID}');
-fbq('track', 'PageView');`}
-      </Script>
-      <noscript>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          height="1"
-          width="1"
-          style={{ display: "none" }}
-          alt=""
-          src={`https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1`}
-        />
-      </noscript>
-      {/* End Meta Pixel Code */}
-    </>
-  );
+  return null;
 }
