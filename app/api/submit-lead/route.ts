@@ -3,11 +3,12 @@
  * lead endpoint configured in LEAD_API_URL (server-side, so the endpoint is
  * never exposed to the browser).
  *
- * Request / forwarded body: { name, phone, city, sub1, sub2 }
+ * Request / forwarded body: { name, phone, city, pincode, sub1, sub2 }
  * The upstream endpoint must reply with JSON containing { "success": true }.
  */
 
 const INDIAN_MOBILE = /^[6-9]\d{9}$/;
+const INDIAN_PINCODE = /^[1-9]\d{5}$/;
 const GENERIC_ERROR = "Unable to submit your details. Please try again.";
 
 function clean(value: unknown, maxLength: number): string {
@@ -26,11 +27,12 @@ export async function POST(request: Request) {
     name: clean(body.name, 100),
     phone: clean(body.phone, 20).replace(/\D/g, ""),
     city: clean(body.city, 100),
+    pincode: clean(body.pincode, 10).replace(/\D/g, ""),
     sub1: clean(body.sub1, 200),
     sub2: clean(body.sub2, 200) || "Website",
   };
 
-  if (!lead.name || !lead.phone || !lead.city) {
+  if (!lead.name || !lead.phone || !lead.city || !lead.pincode) {
     return Response.json({ success: false, message: "Please fill in all fields." }, { status: 400 });
   }
   if (!INDIAN_MOBILE.test(lead.phone)) {
@@ -38,6 +40,9 @@ export async function POST(request: Request) {
       { success: false, message: "Please enter a valid 10-digit Indian mobile number." },
       { status: 400 },
     );
+  }
+  if (!INDIAN_PINCODE.test(lead.pincode)) {
+    return Response.json({ success: false, message: "Please enter a valid 6-digit pincode." }, { status: 400 });
   }
 
   const endpoint = process.env.LEAD_API_URL;

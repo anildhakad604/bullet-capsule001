@@ -24,7 +24,7 @@ Copy `.env.example` to `.env.local` and adjust:
 
 | Variable | Purpose |
 | --- | --- |
-| `LEAD_API_URL` | Where order leads are forwarded (server-side). Receives JSON `{name, phone, city, sub1, sub2}` and must reply `{"success": true}`. |
+| `LEAD_API_URL` | Where order leads are forwarded (server-side). Receives JSON `{name, phone, city, pincode, sub1, sub2}` and must reply `{"success": true}`. |
 | `NEXT_PUBLIC_FB_PIXEL_ID` | Meta Pixel ID. Empty means the pixel is turned off. |
 
 Without `LEAD_API_URL`, the dev server just logs each lead to the terminal.
@@ -46,7 +46,7 @@ app/
 components/
   CountdownTimer.tsx       12-hour "ऑफर खत्म होने में" timer (per browser session)
   FaqAccordion.tsx         FAQ; opening one question closes the others
-  LeadForm.tsx             name / phone / city order form
+  LeadForm.tsx             name / phone / city / pincode order form
   StickyOrderBar.tsx       mobile bottom "Order Now ₹999" bar
   OrderButton.tsx          "Order Now" button that scrolls to the form
   MetaPixel.tsx            Meta Pixel (optional)

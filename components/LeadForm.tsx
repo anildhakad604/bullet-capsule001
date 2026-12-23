@@ -5,13 +5,14 @@ import { useState, type FormEvent } from "react";
 import { LEAD_FORM_ID } from "@/lib/offer";
 
 const INDIAN_MOBILE = /^[6-9]\d{9}$/;
+const INDIAN_PINCODE = /^[1-9]\d{5}$/;
 
 /** Reads ad-tracking values (click_id / utm_source) from the landing URL. */
 function getTrackingValue(name: string): string {
   return new URLSearchParams(window.location.search).get(name) ?? "";
 }
 
-/** "अभी बुलेट कैप्सूल ऑर्डर करें" order form: name, phone, city -> /api/submit-lead -> /thank-you. */
+/** "अभी बुलेट कैप्सूल ऑर्डर करें" order form: name, phone, city, pincode -> /api/submit-lead -> /thank-you. */
 export default function LeadForm() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
@@ -25,13 +26,18 @@ export default function LeadForm() {
     const name = String(data.get("name") ?? "").trim();
     const phone = String(data.get("phone") ?? "").replace(/\D/g, "");
     const city = String(data.get("city") ?? "").trim();
+    const pincode = String(data.get("pincode") ?? "").replace(/\D/g, "");
 
-    if (!name || !phone || !city) {
+    if (!name || !phone || !city || !pincode) {
       setError("Please fill in all fields.");
       return;
     }
     if (!INDIAN_MOBILE.test(phone)) {
       setError("Please enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+    if (!INDIAN_PINCODE.test(pincode)) {
+      setError("Please enter a valid 6-digit pincode.");
       return;
     }
 
@@ -46,6 +52,7 @@ export default function LeadForm() {
           name,
           phone,
           city,
+          pincode,
           sub1: getTrackingValue("click_id") || getTrackingValue("sub1"),
           sub2: getTrackingValue("utm_source") || getTrackingValue("sub2") || "Website",
         }),
@@ -120,6 +127,23 @@ export default function LeadForm() {
                   maxLength={100}
                   autoComplete="address-level2"
                   placeholder="अपना शहर डाले"
+                />
+              </div>
+              <div>
+                <label className="lead-label" htmlFor="nf_pincode">
+                  Pincode
+                </label>
+                <input
+                  className="lead-input"
+                  type="text"
+                  id="nf_pincode"
+                  name="pincode"
+                  required
+                  inputMode="numeric"
+                  maxLength={6}
+                  pattern="[1-9][0-9]{5}"
+                  autoComplete="postal-code"
+                  placeholder="अपना पिनकोड डालें"
                 />
               </div>
             </div>
