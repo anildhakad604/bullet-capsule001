@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ayurvedic Bullet Capsule – landing page (Next.js)
 
-## Getting Started
+A Next.js rebuild of the reference page
+`https://bgrowup.shop/bullet-capsule/file4.html`, with the same design and
+content. The **BEST VALUE** price is **₹999** (MRP ₹3,500, you save ₹2,501).
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Production build:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Configuration
 
-## Learn More
+Copy `.env.example` to `.env.local` and adjust:
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Purpose |
+| --- | --- |
+| `LEAD_API_URL` | Where order leads are forwarded (server-side). Receives JSON `{name, phone, city, sub1, sub2}` and must reply `{"success": true}`. |
+| `NEXT_PUBLIC_FB_PIXEL_ID` | Meta Pixel ID. Empty means the pixel is turned off. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Without `LEAD_API_URL`, the dev server just logs each lead to the terminal.
+A production build refuses leads instead of silently dropping them.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Changing the price
 
-## Deploy on Vercel
+Edit `lib/offer.ts`. `PRICE` and `MRP` drive every price on the page: the hero
+price row, the savings badge, the boxed offer and the sticky mobile bar.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/
+  page.tsx                 landing page (all sections)
+  globals.css              design ported from the reference stylesheet
+  thank-you/               page shown after a successful order
+  api/submit-lead/route.ts receives the form and forwards the lead
+components/
+  CountdownTimer.tsx       12-hour "ऑफर खत्म होने में" timer (per browser session)
+  FaqAccordion.tsx         FAQ; opening one question closes the others
+  LeadForm.tsx             name / phone / city order form
+  StickyOrderBar.tsx       mobile bottom "Order Now ₹999" bar
+  OrderButton.tsx          "Order Now" button that scrolls to the form
+  MetaPixel.tsx            Meta Pixel (optional)
+lib/
+  offer.ts                 price config
+  content.ts               text for problems, ingredients, reviews, FAQ...
+assets/images/             product, ingredient and benefit images
+```
+
+Ad tracking: `?click_id=` (or `sub1`) and `?utm_source=` (or `sub2`) from the
+landing URL are sent along with each lead, as on the reference page.
+
+## Deploying
+
+The order form needs a server for its `/api/submit-lead` route, so host it
+somewhere that runs Node.js (Vercel, a VPS running `npm start`, and so on).
+A purely static host won't work.
